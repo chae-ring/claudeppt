@@ -4087,6 +4087,21 @@
 		}
 		return false;
 	};
+	/** 글 고치는 중 Ctrl+A — 상자(글상자 · 도형 · 카드) 안 글 전체를 고른다 (PowerPoint 와 같다).
+	 *  글 고치기는 누른 문단(p · h3 …) 하나만 고치는 자리로 잡아, 문단이 여럿인 상자에서는 웹뷰의 모두 고르기가 그 문단만 골랐다 (2026.12.08).
+	 *  그 상자 안에서 고칠 수 있는 가장 큰 그릇으로 고치기를 옮겨 연다. 옮길 그릇이 없으면 false — 웹뷰의 모두 고르기에 맡긴다 */
+	const widenEdit = () => {
+		const { el, box, from } = edit;
+		const lim = box && box !== el ? box : from;
+		if (!lim || lim === el || !lim.contains(el)) return false;
+		let up = null;
+		for (let x = el.parentElement; x && x !== root && lim.contains(x); x = x.parentElement) if (editable(x)) up = x;
+		if (!up) return false;
+		el.blur();
+		if (edit) return false;
+		startEdit(up, null, true);
+		return !!edit;
+	};
 	// 여러 개를 함께 밀었으면 모두를 묶음 하나로 쓴다
 	let nudge = null;
 	const flushNudge = () => { flushFmt(); if (nudge) { clearTimeout(nudge.timer); const f = nudge.fn; nudge = null; f(); } };
@@ -4182,6 +4197,7 @@
 			else if (e.key === "Enter" && e.shiftKey && !e.isComposing) { editMark(); document.execCommand("insertLineBreak"); e.preventDefault(); }
 			// Tab 을 그냥 두면 포커스가 슬라이드 창 밖으로 빠져 글 고치기가 끊긴다. 표 칸이면 옆 칸으로 (2026.12.02)
 			else if (e.key === "Tab" && !ctrl && !e.altKey && !e.isComposing && tabCell(e.shiftKey ? -1 : 1)) e.preventDefault();
+			else if (ctrl && !e.shiftKey && !e.isComposing && (k === "a" || e.code === "KeyA") && widenEdit()) e.preventDefault();
 			else if (ctrl && hotkey(e)) e.preventDefault();
 			return;
 		}
@@ -4192,7 +4208,8 @@
 		// 붙여 넣기는 고른 것이 없어도 된다 — 복사한 요소는 앱이 들고 있다가 paste 명령으로 돌려준다
 		if (ctrl && !e.shiftKey && k === "v") { post({ t: "pasteReq" }); e.preventDefault(); return; }
 		// 모두 고르기 (PowerPoint 와 같다)
-		if (ctrl && !e.shiftKey && k === "a") { flushNudge(); selectAll(); e.preventDefault(); return; }
+		// 한글 입력 상태면 e.key 가 「ㅁ」으로 온다 — 자판 자리(code)로도 본다
+		if (ctrl && !e.shiftKey && (k === "a" || e.code === "KeyA")) { flushNudge(); selectAll(); e.preventDefault(); return; }
 		if (!sel) return;
 		if (ctrl && !e.shiftKey && k === "c") { command("copy"); e.preventDefault(); }
 		else if (ctrl && !e.shiftKey && k === "x") { command("cut"); e.preventDefault(); }
