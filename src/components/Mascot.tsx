@@ -12,7 +12,7 @@ import { useEffect, useRef, useState } from "react";
 import body from "../assets/mascot-body.png";
 import { GLASSES_AT, useDeckCount } from "../lib/deckCount";
 import { useT } from "../lib/i18n";
-import { isSnowSeason, useDark } from "./Snow";
+import { isChristmas, isSnowSeason, useDark } from "./Snow";
 
 const EYE = "#391b10";
 const W = 942, H = 689;
@@ -25,6 +25,9 @@ const REACH_X = 46, REACH_Y = 32;
  *  안경은 눈을 따라가지 않고 얼굴에 붙어 있다 */
 const LENS_R = 135;
 const LENSES = EYES.map((e) => ({ cx: e.x + e.w / 2, cy: e.y + e.h / 2 }));
+/** 크리스마스(12월 21 ~ 25일)에는 오른쪽 눈 언덕에 산타 모자를 비스듬히 쓴다 (2026.12.09 · 사용자). 테마와 상관없이.
+ *  모자 아래 언덕의 눈은 모자에 가려 그리지 않는다. 꼭지는 오른쪽 위로 넘어가 방울이 달린다 */
+const HAT_CONE = "M505 88C535 -70 640 -225 785 -252C870 -268 935 -225 945 -150C910 -190 855 -195 815 -165C772 -128 772 -20 798 88Z";
 const SNOW_CAPS = ["M105 105C150 -20 330 -25 405 78C385 70 370 92 345 85C320 100 295 80 270 95C245 82 220 100 195 88C170 100 145 85 125 100C118 98 112 104 105 105Z", "M798 105 C753 -20 573 -25 498 78 C518 70 533 92 558 85 C583 100 608 80 633 95 C658 82 683 100 708 88 C733 100 758 85 778 100 C785 98 791 104 798 105Z"];
 
 export default function Mascot() {
@@ -35,6 +38,7 @@ export default function Mascot() {
 	const [happy, setHappy] = useState(false);
 	const dark = useDark();
 	const snow = isSnowSeason() && dark;
+	const xmas = isChristmas();
 	const glasses = useDeckCount((s) => s.n) >= GLASSES_AT;
 
 	// 눈: 그릴 때마다 React 를 거치지 않고 transform 만 바꾼다(부드러움은 CSS transition). 마우스가 창 밖이면 정면을 본다.
@@ -104,12 +108,19 @@ export default function Mascot() {
 		brief?.focus();
 	};
 
-	const label = t("mascotNew");
+	const label = xmas ? t("mascotXmas") : t("mascotNew");
 	return (
 		<button ref={btn} className={"mascot" + (blink && !happy ? " blink" : "")} onClick={poke} title={label} aria-label={label}>
 			<svg width="20" height={(20 * H) / W} viewBox={`0 0 ${W} ${H}`} overflow="visible" aria-hidden>
 				<image href={body} width={W} height={H} />
-				{snow && <g className="m-snow" fill="#fff">{SNOW_CAPS.map((d) => <path key={d} d={d} />)}</g>}
+				{snow && <g className="m-snow" fill="#fff">{(xmas ? SNOW_CAPS.slice(0, 1) : SNOW_CAPS).map((d) => <path key={d} d={d} />)}</g>}
+				{xmas && (
+					<g className="m-hat">
+						<path d={HAT_CONE} fill="#d8333f" />
+						<rect x="470" y="48" width="360" height="100" rx="50" fill="#fff" transform="rotate(-6 650 98)" />
+						<circle cx="945" cy="-150" r="62" fill="#fff" />
+					</g>
+				)}
 				<g ref={look} className="m-look">
 					{happy ? (
 						<g fill="none" stroke={EYE} strokeWidth="38" strokeLinecap="round">

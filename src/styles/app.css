@@ -1319,6 +1319,14 @@ span.node.head:hover { color: var(--bg); background: var(--text); box-shadow: no
 .brief > textarea { width: 100%; resize: none; border: 0; border-bottom: 1.5px solid var(--hair-2); padding: 0 0 10px; background: transparent; outline: none; font-size: var(--fs, 26px); line-height: var(--lh, 1.35); font-weight: var(--fw, 500); letter-spacing: -0.01em; user-select: text; field-sizing: content; max-height: 40vh; min-height: 46px; transition: font-size 0.28s ease, line-height 0.28s ease, border-color 0.12s; }
 .brief > textarea:focus { border-color: var(--text); }
 .brief > textarea::placeholder { color: var(--faint); }
+/* 크리스마스 자리 글: 칸과 같은 칸(grid 1행)에 겹쳐 그리고, 진짜 placeholder 는 투명하게 (Home.tsx) */
+.brief > textarea.xmas { grid-area: 1 / 1; }
+.brief > textarea.xmas::placeholder { color: transparent; }
+.brief > .brief-xmas { grid-area: 1 / 1; align-self: start; pointer-events: none; color: var(--faint); font-size: var(--fs, 26px); line-height: var(--lh, 1.35); font-weight: var(--fw, 500); letter-spacing: -0.01em; white-space: pre-wrap; }
+.brief > .brief-xmas .r { color: #d8333f; }
+.brief > .brief-xmas .g { color: #1f8a4c; }
+[data-theme="dark"] .brief > .brief-xmas .r { color: #f0646e; }
+[data-theme="dark"] .brief > .brief-xmas .g { color: #4cc27f; }
 @media (prefers-reduced-motion: reduce) { .brief > textarea { transition: none; } }
 .brief .line { display: flex; align-items: center; gap: 8px; }
 .brief .line .send { margin-left: auto; }

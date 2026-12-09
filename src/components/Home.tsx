@@ -43,7 +43,7 @@ import { fitsSize, NEW_SIZES, sameRatio, type SizeId, sizeIdOf, sizeOf } from ".
 import { freshPresets, sampleIdOf, SIZE_SAMPLE } from "../lib/presets";
 import { addPreset } from "../lib/templates";
 import { contentSize, enoughChange, stopTitle, suggestTitle } from "../lib/suggest";
-import Snow from "./Snow";
+import Snow, { isChristmas } from "./Snow";
 
 export default function Home({ onSettings }: { onSettings?: (tab?: SettingsTab) => void }) {
 	const t = useT();
@@ -212,6 +212,7 @@ function Composer({ pick, onPick, used, into, noClaude, onSettings }: { pick: st
 		document.getElementById("brief")?.focus();
 	};
 	const fs = contentSize(brief);
+	const xmas = isChristmas();
 	const count = brief.trim().length;
 	return (
 		<>
@@ -222,7 +223,8 @@ function Composer({ pick, onPick, used, into, noClaude, onSettings }: { pick: st
 					aria-label={t("brief")}
 					autoFocus
 					rows={1}
-					placeholder={t("briefHint")}
+					placeholder={xmas ? t("mascotXmas") : t("briefHint")}
+					className={xmas ? "xmas" : undefined}
 					value={brief}
 					style={{ "--fs": `${fs.size}px`, "--lh": fs.line, "--fw": fs.weight } as React.CSSProperties}
 					onChange={(e) => { if (!brief.trim() !== !e.target.value.trim()) setFold(null); setBrief(e.target.value); }}
@@ -233,6 +235,17 @@ function Composer({ pick, onPick, used, into, noClaude, onSettings }: { pick: st
 						if (e.key === "Escape" && shown) { e.preventDefault(); setFold(false); }
 					}}
 				/>
+				{/* 크리스마스(12월 21 ~ 25일)에는 자리 글을 「메리 크리스마스!」 하나로 두고 글자마다 빨강 · 초록을 번갈아 칠한다 (2026.12.09 · 사용자).
+				    placeholder 는 한 글자씩 색을 줄 수 없어, 칸이 비었을 때 같은 자리에 같은 글꼴로 겹쳐 그린다. 진짜 placeholder 는 읽기 프로그램용으로 남기고 투명하게 둔다 */}
+				{xmas && !brief && (
+					<div className="brief-xmas" aria-hidden style={{ "--fs": `${fs.size}px`, "--lh": fs.line, "--fw": fs.weight } as React.CSSProperties}>
+						{[...t("mascotXmas")].map((c, i, all) => {
+							// 빈칸은 세지 않고 글자마다 빨강 · 초록을 번갈아 준다
+							const n = all.slice(0, i).filter((x) => x.trim()).length;
+							return <span key={i} className={n % 2 ? "g" : "r"}>{c}</span>;
+						})}
+					</div>
+				)}
 				{/* 제목: 내용을 적기 시작하면 펴진다. 제안은 칸을 채우지 않고 자리 글로 보이고, 비워 둔 채 시작하면 그 제안이 제목이 된다 */}
 				<div className={"title-fold" + (ready || title ? " on" : "")} inert={!(ready || title)}>
 					<div className="title-line">

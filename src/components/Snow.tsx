@@ -7,6 +7,9 @@ import { useEffect, useRef, useState } from "react";
 /** 12월인가 — 이 PC 의 날짜로 (1일부터 31일까지) */
 export const isSnowSeason = (d = new Date()) => d.getMonth() === 11;
 
+/** 크리스마스 주간인가 — 12월 21일부터 25일까지 (이 PC 의 날짜로). 덱코가 산타 모자를 쓴다 (Mascot.tsx · 2026.12.09 · 사용자) */
+export const isChristmas = (d = new Date()) => d.getMonth() === 11 && d.getDate() >= 21 && d.getDate() <= 25;
+
 interface Flake { x: number; y: number; r: number; vy: number; sway: number; phase: number; a: number }
 
 /** 지금 어두운 테마인가: <html data-theme> 를 지켜본다 (Mascot.tsx 의 머리 위 눈도 쓴다) */
